@@ -1,6 +1,6 @@
-import { SUPABASE_URL, SUPABASE_ANON_KEY, MAX_FILE_MB } from './config.js?v=2026.10.03';
-import { createBackend } from './backend.js?v=2026.10.03';
-import { countPages, extractText, buildPlaylistPdf, openForRender, renderPage } from './pdf.js?v=2026.10.03';
+import { SUPABASE_URL, SUPABASE_ANON_KEY, MAX_FILE_MB } from './config.js?v=2026.10.19';
+import { createBackend } from './backend.js?v=2026.10.19';
+import { countPages, extractText, buildPlaylistPdf, openForRender, renderPage } from './pdf.js?v=2026.10.19';
 
 // ---------------------------------------------------------------- Utilità
 
@@ -766,6 +766,7 @@ function renderPlaylist() {
   $('#btn-duplicate-playlist').disabled = items.length === 0;
   $('#btn-download').disabled = items.length === 0;
   $('#btn-preview').disabled = items.length === 0;
+  $('#btn-copy-list').disabled = items.length === 0;
   renderPlaylistInfo();
 }
 
@@ -882,6 +883,46 @@ try {
 }));
 
 const pdfFileName = () => `${(state.pl.name.trim() || 'Scaletta').replace(/[\\/:*?"<>|]+/g, '-')}.pdf`;
+
+// ---------------------------------------------------------------- Elenco in formato testo
+
+const longDate = (iso) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Intl.DateTimeFormat('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+    .format(new Date(y, m - 1, d));
+};
+
+// Stesso contenuto della copertina: nome, data e titoli numerati, in testo semplice.
+function playlistText() {
+  const songs = state.pl.songIds.map((id) => songById(id)).filter(Boolean);
+  const head = [state.pl.name.trim(), state.pl.date ? longDate(state.pl.date) : ''].filter(Boolean);
+  const list = songs.map((s, i) => `${i + 1}. ${s.title}`);
+  return [...head, ...(head.length ? [''] : []), ...list].join('\n');
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    // Browser che non permettono l'accesso diretto agli appunti.
+    const area = Object.assign(document.createElement('textarea'), { value: text });
+    area.style.cssText = 'position:fixed;opacity:0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    if (!ok) throw new Error('copia non riuscita');
+  }
+}
+
+$('#btn-copy-list').addEventListener('click', async () => {
+  try {
+    await copyText(playlistText());
+    toast('Elenco copiato: ora puoi incollarlo in un messaggio.');
+  } catch {
+    toast('Il browser non ha permesso di copiare l\'elenco.', 'error');
+  }
+});
 
 // Scarica i PDF dei canti e li unisce; "btn" mostra l'avanzamento.
 async function buildPdf(btn) {
