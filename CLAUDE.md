@@ -68,9 +68,10 @@ da pochi collaboratori. **Rispondere all'utente in italiano.**
 
 ## Come lavorare su questo progetto
 
-- **Ambiente Windows**: niente Node né Python. Git, PowerShell 5.1, Git Bash e Microsoft Edge sì.
-  Provare in locale con `serve.ps1` (configurazione `scaletta-canti` in `.claude/launch.json`)
-  su `http://localhost:8080/?demo`, così non si toccano i dati veri.
+- **Ambiente Linux** (Ubuntu, dal dicembre 2026; prima era Windows): Python 3 e git, niente
+  Node né PowerShell. Provare in locale con `python3 -m http.server 8080` (configurazione
+  `scaletta-canti` in `.claude/launch.json`) su `http://localhost:8080/?demo`, così non si
+  toccano i dati veri. `serve.ps1` resta per chi usa Windows.
 - **Pubblicare** = commit + `git push origin main`; GitHub Pages aggiorna in 1–2 minuti.
 - **A ogni rilascio aggiornare la versione `?v=AAAA.MM.GG`** in tutti gli indirizzi dei file locali
   (`index.html`, `guida.html`, import in `js/app.js` e `js/backend.js`): GitHub Pages fa usare
@@ -80,8 +81,8 @@ da pochi collaboratori. **Rispondere all'utente in italiano.**
   conferma**, e dirgli esplicitamente che la pubblicazione aspetta quella conferma. Si può
   verificare che una colonna/tabella esista con una GET REST anonima (`200 []` = esiste).
 - Il SQL Editor spesso non mostra le righe modificate da un `update`: far verificare con una `select`.
-- **Commit**: messaggi in italiano, con riga `Co-Authored-By`. Con virgolette nel messaggio usare
-  `git commit -F <file>` (PowerShell 5.1 rovina le virgolette passate a git).
+- **Commit**: messaggi in italiano, con riga `Co-Authored-By`. Per messaggi su più righe usare
+  `git commit -F <file>`.
 - In alcune scritture via Bash, `\u` nelle sostituzioni di sed/perl viene interpretato:
   per modifiche precise usare lo strumento di modifica dei file.
 - **Lo stile del codice**: italiano nei commenti e nei testi, funzioni piccole, nessun framework.
